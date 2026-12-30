@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RDO — Studio Company Service</title>
+  <style>
+    :root {
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-light: #fff7ed;
+      --orange-border: #fdba74;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ok: #15803d;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header.topbar {
+      background: linear-gradient(90deg, var(--orange-dark), var(--orange));
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+    .brand small { opacity: .92; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .btn {
+      border: 1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(255,255,255,.26); }
+    button.primary { background: #fff; color: var(--orange-dark); border-color: #fff; }
+    button.secondary {
+      background: var(--orange-light);
+      color: var(--orange-dark);
+      border: 1px solid var(--orange-border);
+    }
+    .badge {
+      background: rgba(0,0,0,.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    main { max-width: 1160px; margin: 20px auto; padding: 0 16px 48px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 9px 14px;
+      border-radius: 8px;
+    }
+    .tab.active {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .rdo-banner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      border-bottom: 3px solid var(--orange);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .rdo-banner h2 { margin: 0; color: var(--orange-dark); font-size: 20px; }
+    .num-box {
+      border: 2px solid var(--orange);
+      border-radius: 8px;
+      padding: 6px 14px;
+      text-align: center;
+      background: var(--orange-light);
+      min-width: 110px;
+    }
+    .num-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .num-box input {
+      width: 80px;
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--orange-dark);
+      text-align: center;
+    }
+    .sec-title {
+      background: var(--orange-light);
+      border-left: 4px solid var(--orange);
+      color: var(--orange-dark);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      margin: 14px 0 10px;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 900px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input[type="text"], input[type="date"], input[type="number"], input[type="password"], input[type="email"], textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+    th { background: var(--orange-light); color: var(--orange-dark); font-weight: 700; }
+    .num { width: 72px; text-align: center; }
+    .list-row { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .idx {
+      background: var(--orange-light);
+      color: var(--orange-dark);
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 0;
+      border-radius: 6px;
+      border: 1px solid var(--orange-border);
+    }
+    .photo-slot {
+      border: 1.5px dashed var(--orange-border);
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--orange-light);
+      text-align: center;
+    }
+    .photo-slot img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 6px;
+      background: #fff;
+    }
+    .photo-placeholder {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; }
+    .sig-line { border-top: 1.5px solid var(--ink); padding-top: 6px; text-align: center; font-size: 12px; font-weight: 600; }
+    .clima-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .clima-row label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; }
+    .status-msg { font-size: 13px; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; display: none; }
+    .status-msg.ok { display: block; background: #dcfce7; color: var(--ok); }
+    .status-msg.warn { display: block; background: #fef3c7; color: var(--warn); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.55);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 10px; max-width: 440px; width: 100%; padding: 20px; }
+    .modal h3 { margin: 0 0 8px; color: var(--orange-dark); }
+    .modal .field { margin-bottom: 10px; }
+    @media print {
+      header.topbar, .tabs, .no-print, .status-msg { display: none !important; }
+      body { background: #fff; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .panel { display: block !important; }
+      #panel-historico, #panel-cloud { display: none !important; }
+      .card { border: none; padding: 0; }
+      .photo-slot { border-style: solid; break-inside: avoid; }
+      .sigs { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>RDO — STUDIO COMPANY SERVICE</h1>
+      <small id="empresa-sub">RUA PADRE FELICIANO GRANDE, 815 - SALA 01 - ATIBAIA - SP • studiocompanyadm@gmail.com</small>
+    </div>
+    <div class="actions">
+      <span class="badge" id="modo-badge">Modo Local (Offline)</span>
+      <button class="primary" onclick="salvarRdoLocal()">Salvar RDO</button>
+      <button onclick="abrirModalPdf()">Exportar / Imprimir PDF</button>
+      <button onclick="abrirModalLogin()" id="btn-login">Conectar Supabase</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="status-msg" class="status-msg"></div>
+
+    <div class="tabs no-print">
+      <button class="tab active" data-tab="rdo" onclick="trocarAba('rdo')">Formulário RDO</button>
+      <button class="tab" data-tab="historico" onclick="trocarAba('historico')">Histórico Salvo (<span id="hist-count">0</span>)</button>
+      <button class="tab" data-tab="cloud" onclick="trocarAba('cloud')">Backup & Supabase</button>
+    </div>
+
+    <section id="panel-rdo" class="panel active">
+      <div class="card">
+        <div class="rdo-banner">
+          <div>
+            <h2>RDO - RELATÓRIO DIÁRIO DE OBRA</h2>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">Baseado em RDO - VALINHOS 17.12.2026.xlsx</div>
+          </div>
+          <div class="num-box">
+            <span>Nº RDO</span>
+            <input type="text" id="rdo-numero" value="33" />
+          </div>
+        </div>
+
+        <div class="sec-title">Informações da Obra</div>
+        <div class="grid-4">
+          <label class="field">Obra <input type="text" id="obra-nome" /></label>
+          <label class="field">Endereço da Obra <input type="text" id="obra-endereco" /></label>
+          <label class="field">Contrato <input type="text" id="obra-contrato" /></label>
+          <label class="field">Data de Início <input type="date" id="obra-inicio" /></label>
+          <label class="field">Prazo <input type="text" id="obra-prazo" /></label>
+          <label class="field">Resp. Técnico In-Loco <input type="text" id="resp-tecnico" /></label>
+          <label class="field">Nº CREA-SP <input type="text" id="crea-sp" /></label>
+          <label class="field">Nº da ART <input type="text" id="art-num" /></label>
+        </div>
+
+        <div class="grid-4" style="margin-top:12px;align-items:end;">
+          <label class="field">Data do RDO <input type="date" id="data-rdo" /></label>
+          <div style="grid-column:span 3;">
+            <div class="clima-row">
+              <strong style="font-size:12px;color:var(--muted);">Períodos / Clima:</strong>
+              <label><input type="checkbox" id="clima-manha" /> Manhã</label>
+              <label><input type="checkbox" id="clima-tarde" /> Tarde</label>
+              <label><input type="checkbox" id="clima-noite" /> Noite</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-title">Efetivo e Equipamentos</div>
+        <div class="grid-3">
+          <div>
+            <table>
+              <thead><tr><th>Mão de Obra Direta</th><th class="num">Qtde</th></tr></thead>
+              <tbody id="tb-mo-direta"></tbody>
+              <tfoot><tr><th>Total Direta</th><th class="num" id="tot-mo-direta">0</th></tr></tfoot>
+            </table>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>Mão de Obra Indireta</th><th class="num">Qtde</th></tr></thead>
+              <tbody id="tb-mo-indireta"></tbody>
+              <tfoot><tr><th>Total Indireta</th><th class="num" id="tot-mo-indireta">0</th></tr></tfoot>
+            </table>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>Equipamentos Indiretos</th><th class="num">Qtde</th></tr></thead>
+              <tbody id="tb-equip"></tbody>
+              <tfoot><tr><th>Total Equip.</th><th class="num" id="tot-equip">0</th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec-title">Tarefas Realizadas</div>
+        <div id="lista-tarefas"></div>
+
+        <div class="sec-title">Ocorrências</div>
+        <div id="lista-ocorrencias"></div>
+
+        <div class="sec-title">Registro Fotográfico (5 Espaços)</div>
+        <div class="grid-5" id="grid-fotos"></div>
+
+        <div class="sec-title">Assinaturas</div>
+        <div class="sigs">
+          <div class="sig-line">RESPONSÁVEL TÉCNICO — STUDIO COMPANY</div>
+          <div class="sig-line">RESPONSÁVEL TÉCNICO / FISCALIZAÇÃO</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-historico" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h3 style="margin:0;color:var(--orange-dark);">RDOs Salvos neste Navegador</h3>
+          <button class="secondary" onclick="novoRdoLimpo()">+ Novo RDO em Branco</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Nº</th><th>Data</th><th>Obra</th><th>Resp. Técnico</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tb-historico"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-cloud" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 8px;color:var(--orange-dark);">Backup Local (JSON) & Integração Supabase</h3>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">
+          Use o JSON para manter cópia de segurança periódica. Para acesso compartilhado entre equipe e cliente com fotos na nuvem, execute o SQL do Supabase e conecte abaixo.
+        </p>
+        <div class="actions" style="margin-bottom:14px;">
+          <button class="secondary" onclick="exportarJson()">Baixar Backup JSON</button>
+          <label class="btn secondary" style="cursor:pointer;">
+            Importar JSON <input type="file" accept=".json" style="display:none;" onchange="importarJson(event)" />
+          </label>
+          <button class="secondary" onclick="sincronizarSupabase()" id="btn-sync">Enviar RDO Atual ao Supabase</button>
+        </div>
+        <div class="grid-4">
+          <label class="field">Supabase URL <input type="text" id="sb-url" placeholder="https://xxxx.supabase.co" /></label>
+          <label class="field">Supabase Anon Key <input type="password" id="sb-key" placeholder="eyJ..." /></label>
+          <label class="field">Obra ID (UUID) <input type="text" id="sb-obra-id" placeholder="uuid da obra" /></label>
+          <label class="field">Papel Atual <input type="text" id="sb-papel" readonly placeholder="empresa / cliente" /></label>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="secondary" onclick="salvarConfigSb()">Salvar Configuração</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal-login">
+    <div class="modal">
+      <h3>Login Supabase (Equipe / Cliente)</h3>
+      <p style="font-size:12.5px;color:var(--muted);">Entre com o e-mail e senha cadastrados em Authentication → Users.</p>
+      <label class="field">E-mail <input type="email" id="login-email" /></label>
+      <label class="field">Senha <input type="password" id="login-senha" /></label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+        <button class="secondary" onclick="fecharModalLogin()">Cancelar</button>
+        <button class="secondary" onclick="entrarSupabase()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-pdf">
+    <div class="modal">
+      <h3>Exportar / Imprimir PDF</h3>
+      <p style="font-size:13px;color:var(--muted);">
+        Se a impressão direta for bloqueada por um <em>iframe</em>, baixe a folha A4 pronta em <strong>.html</strong> e abra no navegador para salvar como PDF.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+        <button class="secondary" onclick="imprimirAgora()">Imprimir / Salvar PDF Agora</button>
+        <button class="secondary" onclick="baixarFolhaHtml()">Baixar Folha A4 (.html)</button>
+        <button class="secondary" onclick="fecharModalPdf()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SEED = {
+      info: {
+        numero: "33",
+        empresa: "STUDIO COMPANY SERVICE",
+        endereco_empresa: "RUA PADRE FELICIANO GRANDE, 815 - SALA 01 - ATIBAIA - SP",
+        email_empresa: "studiocompanyadm@gmail.com",
+        obra: "DELTEC - VALINHOS",
+        endereco_obra: "",
+        contrato: "",
+        inicio: "2025-05-06",
+        prazo: "",
+        resp_tecnico: "JONATHAN",
+        crea: "5070410280",
+        art: "XXX.XXX.XXX.XXX",
+        data_rdo: "2026-12-21",
+        clima_manha: true,
+        clima_tarde: true,
+        clima_noite: true
+      },
+      mo_direta: [
+        { funcao: "ENGENHEIRO", qtde: 1 },
+        { funcao: "ENCARREGADO", qtde: 2 },
+        { funcao: "PEDREIRO", qtde: 2 },
+        { funcao: "AJUDANTE", qtde: 3 }
+      ],
+      mo_indireta: [
+        { funcao: "OPERADOR", qtde: 2 },
+        { funcao: "MOTORISTA", qtde: 1 },
+        { funcao: "LABORATORISTA", qtde: 0 },
+        { funcao: "GABIONEIRO", qtde: 2 }
+      ],
+      equipamentos: [
+        { descricao: "ESCAVADEIRA HIDRÁULICA", qtde: 1 },
+        { descricao: "COMPACTADOR SAPO", qtde: 1 },
+        { descricao: "ROLO COMPACTADOR", qtde: 1 },
+        { descricao: "CAMINHÃO BASCULANTE", qtde: 1 }
+      ],
+      tarefas: [
+        "Abertura e perfuração de duas estacas.",
+        "Concretagem de três estacas",
+        "Dreno atras das guias.",
+        "", "", "", "", "", ""
+      ],
+      ocorrencias: [
+        "Nao foi possivel perfurar mais por causa de intervenções, como caixa de fiação.",
+        "Vitor ficou de desviar os fios e concordou em concretar o restante das estacas na próxima semana.",
+        "", "", ""
+      ]
+    };
+    const STORAGE_KEY = "rdo_studio_company_v1";
+    const SB_CFG_KEY = "rdo_sb_cfg_v1";
+    let sbSession = null;
+    let fotosBase64 = [null, null, null, null, null];
+
+    function msg(text, tipo = "ok") {
+      const el = document.getElementById("status-msg");
+      el.textContent = text;
+      el.className = "status-msg " + tipo;
+      setTimeout(() => { el.className = "status-msg"; }, 4500);
+    }
+
+    function trocarAba(nome) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === nome));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + nome).classList.add("active");
+      if (nome === "historico") renderHistorico();
+    }
+
+    function renderTabelas(data) {
+      const build = (tbodyId, items, keyName, totalId) => {
+        const tb = document.getElementById(tbodyId);
+        tb.innerHTML = "";
+        items.forEach((it, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><input type="text" value="${esc(it[keyName] || "")}" data-grp="${tbodyId}" data-idx="${idx}" data-f="name" /></td>
+            <td class="num"><input type="number" min="0" value="${Number(it.qtde || 0)}" data-grp="${tbodyId}" data-idx="${idx}" data-f="qtde" oninput="recalcTotais()" /></td>
+          `;
+          tb.appendChild(tr);
+        });
+        recalcTotais();
+      };
+      build("tb-mo-direta", data.mo_direta, "funcao", "tot-mo-direta");
+      build("tb-mo-indireta", data.mo_indireta, "funcao", "tot-mo-indireta");
+      build("tb-equip", data.equipamentos, "descricao", "tot-equip");
+    }
+
+    function recalcTotais() {
+      const sumGrp = (id) => [...document.querySelectorAll(`input[data-grp="${id}"][data-f="qtde"]`)]
+        .reduce((acc, el) => acc + (parseInt(el.value, 10) || 0), 0);
+      document.getElementById("tot-mo-direta").textContent = sumGrp("tb-mo-direta");
+      document.getElementById("tot-mo-indireta").textContent = sumGrp("tb-mo-indireta");
+      document.getElementById("tot-equip").textContent = sumGrp("tb-equip");
+    }
+
+    function renderListas(tarefas, ocorrencias) {
+      const tDiv = document.getElementById("lista-tarefas");
+      tDiv.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        tDiv.innerHTML += `<div class="list-row"><div class="idx">${i + 1})</div><input type="text" class="tarefa-inp" value="${esc(tarefas[i] || "")}" /></div>`;
+      }
+      const oDiv = document.getElementById("lista-ocorrencias");
+      oDiv.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        oDiv.innerHTML += `<div class="list-row"><div class="idx">${i + 1})</div><input type="text" class="ocor-inp" value="${esc(ocorrencias[i] || "")}" /></div>`;
+      }
+    }
+
+    function renderFotos() {
+      const g = document.getElementById("grid-fotos");
+      g.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const src = fotosBase64[i];
+        g.innerHTML += `
+          <div class="photo-slot">
+            ${src ? `<img src="${src}" alt="FOTO ${i + 1}" />` : `<div class="photo-placeholder">FOTO ${i + 1}</div>`}
+            <div style="font-size:11px;font-weight:700;color:var(--orange-dark);margin-bottom:4px;">FOTO ${i + 1}</div>
+            <input type="file" accept="image/*" class="no-print" style="font-size:11px;" onchange="onFotoChange(event, ${i})" />
+          </div>
+        `;
+      }
+    }
+
+    function onFotoChange(ev, idx) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotosBase64[idx] = canvas.toDataURL("image/jpeg", 0.78);
+          renderFotos();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function coletarEstado() {
+      const readGrp = (id, key) => {
+        const names = [...document.querySelectorAll(`input[data-grp="${id}"][data-f="name"]`)];
+        const qtdes = [...document.querySelectorAll(`input[data-grp="${id}"][data-f="qtde"]`)];
+        return names.map((el, i) => ({ [key]: el.value.trim(), qtde: parseInt(qtdes[i].value, 10) || 0 }));
+      };
+      return {
+        info: {
+          numero: document.getElementById("rdo-numero").value.trim(),
+          empresa: SEED.info.empresa,
+          endereco_empresa: SEED.info.endereco_empresa,
+          email_empresa: SEED.info.email_empresa,
+          obra: document.getElementById("obra-nome").value.trim(),
+          endereco_obra: document.getElementById("obra-endereco").value.trim(),
+          contrato: document.getElementById("obra-contrato").value.trim(),
+          inicio: document.getElementById("obra-inicio").value,
+          prazo: document.getElementById("obra-prazo").value.trim(),
+          resp_tecnico: document.getElementById("resp-tecnico").value.trim(),
+          crea: document.getElementById("crea-sp").value.trim(),
+          art: document.getElementById("art-num").value.trim(),
+          data_rdo: document.getElementById("data-rdo").value,
+          clima_manha: document.getElementById("clima-manha").checked,
+          clima_tarde: document.getElementById("clima-tarde").checked,
+          clima_noite: document.getElementById("clima-noite").checked,
+        },
+        mo_direta: readGrp("tb-mo-direta", "funcao"),
+        mo_indireta: readGrp("tb-mo-indireta", "funcao"),
+        equipamentos: readGrp("tb-equip", "descricao"),
+        tarefas: [...document.querySelectorAll(".tarefa-inp")].map(el => el.value.trim()),
+        ocorrencias: [...document.querySelectorAll(".ocor-inp")].map(el => el.value.trim()),
+        fotos: fotosBase64.slice(),
+      };
+    }
+
+    function aplicarEstado(state) {
+      const inf = state.info || {};
+      document.getElementById("rdo-numero").value = inf.numero || "";
+      document.getElementById("obra-nome").value = inf.obra || "";
+      document.getElementById("obra-endereco").value = inf.endereco_obra || "";
+      document.getElementById("obra-contrato").value = inf.contrato || "";
+      document.getElementById("obra-inicio").value = inf.inicio || "";
+      document.getElementById("obra-prazo").value = inf.prazo || "";
+      document.getElementById("resp-tecnico").value = inf.resp_tecnico || "";
+      document.getElementById("crea-sp").value = inf.crea || "";
+      document.getElementById("art-num").value = inf.art || "";
+      document.getElementById("data-rdo").value = inf.data_rdo || "";
+      document.getElementById("clima-manha").checked = !!inf.clima_manha;
+      document.getElementById("clima-tarde").checked = !!inf.clima_tarde;
+      document.getElementById("clima-noite").checked = !!inf.clima_noite;
+      renderTabelas(state);
+      renderListas(state.tarefas || [], state.ocorrencias || []);
+      fotosBase64 = [0,1,2,3,4].map(i => (state.fotos && state.fotos[i]) || null);
+      renderFotos();
+    }
+
+    function getHistorico() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function salvarRdoLocal() {
+      const st = coletarEstado();
+      const hist = getHistorico();
+      const chave = `${st.info.obra}_${st.info.data_rdo}_${st.info.numero}`;
+      const idx = hist.findIndex(item => item._chave === chave);
+      const registro = { ...st, _chave: chave, _salvoEm: new Date().toISOString() };
+      if (idx >= 0) hist[idx] = registro;
+      else hist.unshift(registro);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(hist));
+      atualizarContador();
+      msg("RDO salvo no histórico local do navegador.");
+    }
+
+    function atualizarContador() {
+      document.getElementById("hist-count").textContent = getHistorico().length;
+    }
+
+    function renderHistorico() {
+      const hist = getHistorico();
+      const tb = document.getElementById("tb-historico");
+      tb.innerHTML = hist.length ? "" : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Nenhum RDO salvo ainda.</td></tr>`;
+      hist.forEach((item, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${esc(item.info.numero || "-")}</td>
+          <td>${esc(item.info.data_rdo || "-")}</td>
+          <td>${esc(item.info.obra || "-")}</td>
+          <td>${esc(item.info.resp_tecnico || "-")}</td>
+          <td>
+            <button class="secondary" onclick="carregarHistorico(${i})">Abrir</button>
+            <button class="secondary" onclick="excluirHistorico(${i})">Excluir</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    function carregarHistorico(i) {
+      const item = getHistorico()[i];
+      if (!item) return;
+      aplicarEstado(item);
+      trocarAba("rdo");
+      msg("RDO carregado para edição.");
+    }
+
+    function excluirHistorico(i) {
+      const hist = getHistorico();
+      hist.splice(i, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(hist));
+      atualizarContador();
+      renderHistorico();
+    }
+
+    function novoRdoLimpo() {
+      aplicarEstado({
+        ...SEED,
+        info: { ...SEED.info, numero: String((parseInt(SEED.info.numero, 10) || 33) + 1) },
+        fotos: [null, null, null, null, null],
+      });
+      trocarAba("rdo");
+    }
+
+    function exportarJson() {
+      const blob = new Blob([JSON.stringify(getHistorico(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "backup-rdos-studio-company.json";
+      a.click();
+    }
+
+    function importarJson(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const arr = JSON.parse(r.result);
+          if (!Array.isArray(arr)) throw new Error("Formato inválido");
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+          atualizarContador();
+          renderHistorico();
+          msg("Backup JSON importado com sucesso.");
+        } catch {
+          msg("Arquivo JSON inválido.", "warn");
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function abrirModalPdf() { document.getElementById("modal-pdf").classList.add("open"); }
+    function fecharModalPdf() { document.getElementById("modal-pdf").classList.remove("open"); }
+    function imprimirAgora() { fecharModalPdf(); setTimeout(() => window.print(), 120); }
+
+    function baixarFolhaHtml() {
+      const st = coletarEstado();
+      const fotosHtml = [0,1,2,3,4].map(i => `
+        <div style="border:1px solid #cbd5e1;padding:6px;text-align:center;">
+          ${st.fotos[i] ? `<img src="${st.fotos[i]}" style="width:100%;height:110px;object-fit:cover;" />` : `<div style="height:110px;display:flex;align-items:center;justify-content:center;color:#64748b;">Sem foto</div>`}
+          <div style="font-size:11px;font-weight:700;color:#c2410c;margin-top:4px;">FOTO ${i + 1}</div>
+        </div>
+      `).join("");
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>RDO ${esc(st.info.numero)}</title>
+        <style>body{font-family:Arial,sans-serif;margin:18px;color:#1e293b;font-size:12px}h1{color:#c2410c;margin:0 0 4px;font-size:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#fff7ed;color:#c2410c}</style>
+      </head><body>
+        <h1>RDO Nº ${esc(st.info.numero)} — ${esc(st.info.obra)}</h1>
+        <div>${esc(st.info.empresa)} | Data: ${esc(st.info.data_rdo)} | Resp.: ${esc(st.info.resp_tecnico)} | CREA: ${esc(st.info.crea)}</div>
+        <hr/>
+        <div class="grid3">
+          <table><tr><th>M.O. Direta</th><th>Qtde</th></tr>${st.mo_direta.map(x=>`<tr><td>${esc(x.funcao)}</td><td>${x.qtde}</td></tr>`).join("")}</table>
+          <table><tr><th>M.O. Indireta</th><th>Qtde</th></tr>${st.mo_indireta.map(x=>`<tr><td>${esc(x.funcao)}</td><td>${x.qtde}</td></tr>`).join("")}</table>
+          <table><tr><th>Equipamentos</th><th>Qtde</th></tr>${st.equipamentos.map(x=>`<tr><td>${esc(x.descricao)}</td><td>${x.qtde}</td></tr>`).join("")}</table>
+        </div>
+        <h3 style="color:#c2410c">Tarefas Realizadas</h3><ol>${st.tarefas.filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+        <h3 style="color:#c2410c">Ocorrências</h3><ol>${st.ocorrencias.filter(Boolean).map(o=>`<li>${esc(o)}</li>`).join("")}</ol>
+        <h3 style="color:#c2410c">Fotos</h3><div class="grid5">${fotosHtml}</div>
+      </body></html>`;
+      const blob = new Blob([html], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `RDO-${st.info.numero || "folha"}-${st.info.data_rdo || "a4"}.html`;
+      a.click();
+    }
+
+    function abrirModalLogin() { document.getElementById("modal-login").classList.add("open"); }
+    function fecharModalLogin() { document.getElementById("modal-login").classList.remove("open"); }
+
+    function carregarConfigSb() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "{}");
+        document.getElementById("sb-url").value = cfg.url || "";
+        document.getElementById("sb-key").value = cfg.key || "";
+        document.getElementById("sb-obra-id").value = cfg.obraId || "";
+      } catch {}
+    }
+
+    function salvarConfigSb() {
+      const cfg = {
+        url: document.getElementById("sb-url").value.trim(),
+        key: document.getElementById("sb-key").value.trim(),
+        obraId: document.getElementById("sb-obra-id").value.trim(),
+      };
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(cfg));
+      msg("Configuração do Supabase salva neste navegador.");
+    }
+
+    async function entrarSupabase() {
+      const url = document.getElementById("sb-url").value.trim();
+      const key = document.getElementById("sb-key").value.trim();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-senha").value;
+      if (!url || !key || !email || !password) {
+        msg("Preencha URL, Anon Key, e-mail e senha.", "warn");
+        return;
+      }
+      try {
+        const resp = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: key },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.msg || data.error_description || "Falha no login");
+        sbSession = { url, key, token: data.access_token, user: data.user };
+        document.getElementById("modo-badge").textContent = "Conectado: " + email;
+        document.getElementById("btn-login").textContent = "Trocar Conta";
+        fecharModalLogin();
+        await consultarPapelObra();
+        msg("Login realizado no Supabase.");
+      } catch (e) {
+        msg("Erro de login: " + e.message, "warn");
+      }
+    }
+
+    async function consultarPapelObra() {
+      const obraId = document.getElementById("sb-obra-id").value.trim();
+      if (!sbSession || !obraId) return;
+      const r = await fetch(`${sbSession.url}/rest/v1/membros_obra?obra_id=eq.${obraId}&user_id=eq.${sbSession.user.id}&select=papel`, {
+        headers: { apikey: sbSession.key, Authorization: `Bearer ${sbSession.token}` },
+      });
+      const rows = await r.json();
+      const papel = (rows && rows[0] && rows[0].papel) || "sem vínculo";
+      document.getElementById("sb-papel").value = papel;
+    }
+
+    async function sincronizarSupabase() {
+      const obraId = document.getElementById("sb-obra-id").value.trim();
+      if (!sbSession || !obraId) {
+        msg("Faça login no Supabase e informe o Obra ID (UUID) na aba Backup & Supabase.", "warn");
+        return;
+      }
+      const st = coletarEstado();
+      const fotoPaths = [];
+      for (let i = 0; i < st.fotos.length; i++) {
+        const b64 = st.fotos[i];
+        if (!b64) continue;
+        const path = `${obraId}/${st.info.data_rdo || "sem-data"}/foto${i + 1}.jpg`;
+        const blob = await (await fetch(b64)).blob();
+        const up = await fetch(`${sbSession.url}/storage/v1/object/rdo-fotos/${path}`, {
+          method: "POST",
+          headers: {
+            apikey: sbSession.key,
+            Authorization: `Bearer ${sbSession.token}`,
+            "Content-Type": "image/jpeg",
+            "x-upsert": "true",
+          },
+          body: blob,
+        });
+        if (up.ok) fotoPaths.push(path);
+      }
+      const payload = {
+        obra_id: obraId,
+        numero: parseInt(st.info.numero, 10) || 0,
+        data_rdo: st.info.data_rdo,
+        mao_de_obra_direta: st.mo_direta,
+        mao_de_obra_indireta: st.mo_indireta,
+        equipamentos_indiretos: st.equipamentos,
+        tarefas: st.tarefas,
+        ocorrencias: st.ocorrencias,
+        fotos: fotoPaths,
+      };
+      const res = await fetch(`${sbSession.url}/rest/v1/rdos?on_conflict=obra_id,data_rdo`, {
+        method: "POST",
+        headers: {
+          apikey: sbSession.key,
+          Authorization: `Bearer ${sbSession.token}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) msg("RDO e fotos enviados ao Supabase.");
+      else msg("Não foi possível salvar (verifique se seu papel é 'empresa' na obra).", "warn");
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+
+    carregarConfigSb();
+    aplicarEstado(SEED);
+    atualizarContador();
+  </script>
+</body>
+</html>
